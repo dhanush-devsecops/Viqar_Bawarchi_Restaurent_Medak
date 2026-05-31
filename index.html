@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VIQAR Bawarchi — Authentic Dum Biryani & Mughlai · Medak</title>
+<meta name="description" content="VIQAR Bawarchi Hotel, Medak — Dum biryani, kebabs, and Mughlai classics. Scan the QR, browse the menu, pay at the counter."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   CSS CUSTOM PROPERTIES
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --ink:       #0d0905;
+  --ink2:      #1a1108;
+  --gold:      #c9943a;
+  --gold-lt:   #e8b96a;
+  --gold-dk:   #8a5e1a;
+  --crimson:   #8b1a1a;
+  --cream:     #f5ede0;
+  --cream2:    #ebe0ce;
+  --muted:     #7a6650;
+  --border:    rgba(201,148,58,0.2);
+  --border2:   rgba(201,148,58,0.08);
+  --r: 1rem;
+  --shadow-gold: 0 0 40px rgba(201,148,58,0.15);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; cursor: none; }
+
+/* Custom Cursor */
+#cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--gold);
+  pointer-events: none;
+  transition: transform 0.15s ease, opacity 0.2s;
+  mix-blend-mode: exclusion;
+}
+#cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 9998;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--gold-lt);
+  pointer-events: none;
+  transition: transform 0.4s ease, opacity 0.3s;
+  opacity: 0.5;
+}
+
+/* Typography */
+.font-display  { font-family: 'Cormorant Garamond', Georgia, serif; }
+.font-title    { font-family: 'Cinzel', serif; }
+.display-xl    { font-family: 'Cormorant Garamond', serif; font-size: clamp(3.5rem, 8vw, 7rem); font-weight: 300; line-height: 0.95; letter-spacing: -0.02em; }
+.display-lg    { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; line-height: 1.0; }
+.display-md    { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 400; line-height: 1.1; }
+.kicker        { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); }
+
+/* Layout */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+/* Noise overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9990;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--gold-dk); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════════ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.5rem 3rem;
+  transition: all 0.4s ease;
+}
+.nav.scrolled {
+  background: rgba(13,9,5,0.92);
+  backdrop-filter: blur(20px);
+  padding: 1rem 3rem;
+  border-bottom: 1px solid var(--border);
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 1rem;
+}
+.nav-emblem {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid var(--gold);
+  display: grid; place-items: center;
+  font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold);
+  position: relative;
+}
+.nav-emblem::before {
+  content: '';
+  position: absolute; inset: 3px; border-radius: 50%;
+  border: 1px solid rgba(201,148,58,0.3);
+}
+.nav-brand-text { line-height: 1.2; }
+.nav-brand-name { font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 0.15em; color: var(--gold-lt); }
+.nav-brand-sub { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+.nav-links { display: flex; gap: 2.5rem; }
+.nav-links a {
+  font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(245,237,224,0.6); transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transition: transform 0.3s ease;
+}
+.nav-links a:hover { color: var(--cream); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-cta {
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--gold);
+  border-radius: 0.25rem;
+  font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); transition: all 0.3s ease;
+}
+.nav-cta:hover { background: var(--gold); color: var(--ink); }
+@media (max-width: 768px) {
+  .nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════════════════════ */
+#hero {
+  position: relative; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow: hidden;
+}
+#hero-canvas {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+}
+.hero-gradient {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(ellipse 60% 80% at 70% 50%, transparent, rgba(13,9,5,0.5)),
+    radial-gradient(ellipse 80% 50% at 0% 100%, rgba(139,26,26,0.2), transparent),
+    radial-gradient(ellipse 60% 60% at 100% 0%, rgba(201,148,58,0.08), transparent),
+    linear-gradient(160deg, rgba(13,9,5,0.3) 0%, rgba(13,9,5,0.8) 100%);
+}
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 750px; padding: 0 3rem;
+  padding-top: 8rem;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+.hero-eyebrow { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); }
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(4rem, 9vw, 7.5rem);
+  font-weight: 300; line-height: 0.92;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+.hero-title em { font-style: italic; color: var(--gold-lt); }
+.hero-title .line2 { display: block; padding-left: 3rem; }
+.hero-title .line3 { display: block; padding-left: 1.5rem; font-size: 0.7em; color: rgba(245,237,224,0.55); }
+.hero-desc {
+  font-size: 1rem; line-height: 1.8; color: rgba(245,237,224,0.7);
+  max-width: 480px; margin-bottom: 3rem;
+  border-left: 1px solid var(--gold); padding-left: 1.5rem;
+}
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn-hero-primary {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  padding: 1rem 2rem;
+  background: var(--gold);
+  color: var(--ink); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+  font-weight: 500; border-radius: 0.25rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 40px rgba(201,148,58,0.3);
+}
+.btn-hero-primary:hover { background: var(--gold-lt); box-shadow: 0 0 60px rgba(201,148,58,0.5); transform: translateY(-2px); }
+.btn-hero-ghost {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  padding: 1rem 2rem;
+  border: 1px solid rgba(245,237,224,0.25);
+  color: rgba(245,237,224,0.8); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+  border-radius: 0.25rem;
+  transition: all 0.3s ease;
+}
+.btn-hero-ghost:hover { border-color: var(--gold); color: var(--gold); }
+.hero-stats {
+  position: absolute; bottom: 3rem; left: 3rem; right: 3rem; z-index: 2;
+  display: flex; gap: 3rem; align-items: center;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(201,148,58,0.2);
+}
+.hero-stat .val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 400; color: var(--gold-lt);
+  line-height: 1;
+}
+.hero-stat .label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 0.25rem; }
+.hero-scroll {
+  position: absolute; right: 3rem; top: 50%; z-index: 2;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--muted);
+  writing-mode: vertical-rl;
+}
+.hero-scroll-line {
+  width: 1px; height: 80px; background: linear-gradient(to bottom, transparent, var(--gold));
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* Reveal animations */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ═══════════════════════════════════════════════════════════════
+   MARQUEE STRIP
+═══════════════════════════════════════════════════════════════ */
+.marquee-strip {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--ink2);
+  overflow: hidden; padding: 0.85rem 0;
+}
+.marquee-track {
+  display: flex; gap: 0;
+  animation: marquee 30s linear infinite;
+  white-space: nowrap;
+}
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 1.5rem;
+  padding: 0 2rem;
+  font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--gold);
+}
+.marquee-item span { color: var(--muted); }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ABOUT
+═══════════════════════════════════════════════════════════════ */
+#about {
+  padding: 8rem 0;
+  position: relative;
+}
+#about::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+  align-items: center;
+}
+@media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; gap: 3rem; } }
+.about-label {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+}
+.about-line { height: 1px; width: 60px; background: var(--gold); }
+.about-title { margin-bottom: 2rem; }
+.about-title em { color: var(--gold-lt); display: block; }
+.about-body { font-size: 1rem; line-height: 1.9; color: rgba(245,237,224,0.65); }
+.about-body p + p { margin-top: 1rem; }
+.about-counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 3rem; border: 1px solid var(--border); }
+.counter {
+  padding: 2rem 1.5rem; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.counter:last-child { border-right: none; }
+.counter-num {
+  font-family: 'Cormorant Garamond', serif; font-size: 3rem;
+  color: var(--gold); line-height: 1;
+}
+.counter-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 0.5rem; }
+
+.about-visual { position: relative; }
+.about-img-stack { position: relative; }
+.about-img-main {
+  width: 100%; aspect-ratio: 3/4;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  filter: brightness(0.85) saturate(0.9);
+}
+.about-img-accent {
+  position: absolute; bottom: -2rem; left: -2rem;
+  width: 55%; aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  filter: brightness(0.85) saturate(0.9);
+}
+.about-quote {
+  position: absolute; top: 2rem; right: -1.5rem;
+  background: var(--ink2); border: 1px solid var(--border);
+  padding: 1.5rem; max-width: 220px;
+}
+.about-quote-text {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  font-style: italic; color: var(--gold-lt); line-height: 1.4;
+}
+.about-quote-attr { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 0.75rem; }
+
+/* ═══════════════════════════════════════════════════════════════
+   3D FOOD SHOWCASE
+═══════════════════════════════════════════════════════════════ */
+#showcase {
+  padding: 4rem 0 6rem;
+  background: var(--ink2);
+  position: relative; overflow: hidden;
+}
+.showcase-glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,148,58,0.06), transparent 70%);
+  pointer-events: none;
+}
+.showcase-header {
+  text-align: center; margin-bottom: 4rem;
+}
+.showcase-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px;
+  border: 1px solid var(--border2);
+}
+@media (max-width: 900px) { .showcase-cards { grid-template-columns: 1fr; } }
+.food-card {
+  position: relative; overflow: hidden;
+  aspect-ratio: 3/4; background: var(--ink);
+  cursor: none;
+}
+.food-card-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scale(1.1);
+  transition: transform 0.7s ease, filter 0.5s ease;
+  filter: brightness(0.6) saturate(0.8);
+}
+.food-card:hover .food-card-img {
+  transform: scale(1.0);
+  filter: brightness(0.85) saturate(1.1);
+}
+.food-card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(13,9,5,0.95) 0%, rgba(13,9,5,0.3) 50%, transparent 100%);
+}
+.food-card-body {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem;
+  transform: translateY(1rem); transition: transform 0.4s ease;
+}
+.food-card:hover .food-card-body { transform: translateY(0); }
+.food-card-tag { margin-bottom: 0.5rem; }
+.food-card-name {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.6rem;
+  font-weight: 400; line-height: 1.2; margin-bottom: 0.5rem;
+}
+.food-card-desc { font-size: 0.8rem; line-height: 1.6; color: rgba(245,237,224,0.6); margin-bottom: 1rem; }
+.food-card-price {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold-lt);
+}
+.food-card-badge {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  background: var(--gold); color: var(--ink);
+  font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.2em;
+  text-transform: uppercase; padding: 0.4rem 0.8rem;
+}
+/* Shimmer on hover */
+.food-card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(45deg, transparent 30%, rgba(201,148,58,0.05) 50%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.food-card:hover::after { opacity: 1; }
+
+/* ═══════════════════════════════════════════════════════════════
+   MENU SECTION
+═══════════════════════════════════════════════════════════════ */
+#menu { padding: 8rem 0; }
+.menu-header { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end; margin-bottom: 4rem; }
+@media (max-width: 768px) { .menu-header { grid-template-columns: 1fr; } }
+.menu-search {
+  position: relative;
+}
+.menu-search input {
+  width: 280px; padding: 0.85rem 1rem 0.85rem 2.5rem;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--cream); outline: none; font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  transition: border-color 0.3s;
+}
+.menu-search input::placeholder { color: var(--muted); }
+.menu-search input:focus { border-color: var(--gold); }
+.menu-search-icon {
+  position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 0.85rem;
+}
+@media (max-width: 768px) { .menu-search input { width: 100%; } }
+
+/* Category tabs */
+.menu-tabs {
+  display: flex; gap: 0; overflow-x: auto; padding-bottom: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 3rem; scrollbar-width: none;
+}
+.menu-tabs::-webkit-scrollbar { display: none; }
+.menu-tab {
+  flex-shrink: 0; padding: 0.85rem 1.5rem;
+  background: transparent; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); font-family: 'Cinzel', serif;
+  font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+  transition: all 0.3s ease;
+  margin-bottom: -1px;
+}
+.menu-tab:hover { color: var(--cream); }
+.menu-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* Menu grid */
+.menu-items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border2); }
+@media (max-width: 600px) { .menu-items { grid-template-columns: 1fr; } }
+.menu-item {
+  background: var(--ink); padding: 1.75rem 2rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  transition: background 0.3s ease;
+  position: relative; overflow: hidden;
+}
+.menu-item::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(201,148,58,0.03), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.menu-item:hover::before { opacity: 1; }
+.menu-item:hover { background: var(--ink2); }
+.item-meta { flex: 1; }
+.item-badges { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.veg-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid #2d7a40; background: transparent;
+  position: relative;
+}
+.veg-dot::after {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 5px; height: 5px; border-radius: 50%; background: #2d7a40;
+}
+.nonveg-dot { border-color: #8b1a1a; }
+.nonveg-dot::after { background: #8b1a1a; }
+.item-sig {
+  font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gold-dk);
+  border: 1px solid rgba(201,148,58,0.3);
+  padding: 0.2rem 0.5rem;
+}
+.item-spicy { font-size: 0.75rem; }
+.item-name {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600;
+  line-height: 1.3; margin-bottom: 0.3rem; color: var(--cream);
+}
+.item-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.item-price {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.5rem;
+  color: var(--gold); flex-shrink: 0;
+}
+.item-price span { font-size: 0.8rem; color: var(--muted); }
+.menu-empty { text-align: center; padding: 5rem; color: var(--muted); grid-column: 1 / -1; }
+.menu-footer-note { margin-top: 2.5rem; text-align: center; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); }
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPERIENCE SECTION (Order)
+═══════════════════════════════════════════════════════════════ */
+#experience {
+  background: var(--ink2); position: relative; overflow: hidden;
+  padding: 8rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.exp-bg-text {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-family: 'Cinzel', serif; font-size: 15rem; letter-spacing: 0.1em;
+  color: rgba(201,148,58,0.02); white-space: nowrap; pointer-events: none;
+  user-select: none;
+}
+.exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; position: relative; }
+@media (max-width: 900px) { .exp-grid { grid-template-columns: 1fr; gap: 3rem; } }
+.exp-steps { margin-top: 3rem; display: flex; flex-direction: column; gap: 0; }
+.exp-step {
+  display: flex; gap: 2rem; padding: 1.75rem 0;
+  border-bottom: 1px solid var(--border2);
+}
+.exp-step:first-child { border-top: 1px solid var(--border2); }
+.exp-step-num {
+  font-family: 'Cormorant Garamond', serif; font-size: 3.5rem;
+  color: rgba(201,148,58,0.15); line-height: 1; flex-shrink: 0; width: 3rem;
+}
+.exp-step-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.3rem;
+  color: var(--cream); margin-bottom: 0.4rem;
+}
+.exp-step-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+/* QR Card */
+.qr-wrap { display: flex; justify-content: center; }
+.qr-card {
+  background: var(--ink); border: 1px solid var(--border);
+  padding: 3rem 2.5rem; text-align: center; max-width: 340px; width: 100%;
+  position: relative;
+}
+.qr-card::before, .qr-card::after {
+  content: ''; position: absolute;
+  width: 20px; height: 20px;
+  border-color: var(--gold);
+  border-style: solid;
+}
+.qr-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.qr-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+.qr-card-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.6rem;
+  color: var(--gold-lt); margin: 0.5rem 0 2rem;
+}
+.qr-img-wrap {
+  background: #fff; padding: 1rem; margin-bottom: 1.5rem;
+}
+.qr-img-wrap img { width: 100%; }
+.qr-note { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.qr-payment {
+  margin-top: 1.5rem; display: flex; gap: 0.5rem; justify-content: center;
+}
+.pay-badge {
+  font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 0.3rem 0.6rem; border: 1px solid var(--border); color: var(--muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VISIT / CONTACT
+═══════════════════════════════════════════════════════════════ */
+#visit { padding: 8rem 0; }
+.visit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+@media (max-width: 900px) { .visit-grid { grid-template-columns: 1fr; } }
+.visit-info-list { margin-top: 3rem; display: flex; flex-direction: column; }
+.visit-info {
+  display: flex; gap: 1.5rem; padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border2);
+}
+.visit-info:first-child { border-top: 1px solid var(--border2); }
+.visit-info-icon { font-size: 1rem; flex-shrink: 0; width: 1.5rem; color: var(--gold); margin-top: 0.1rem; }
+.visit-info-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+.visit-info-val { font-size: 0.95rem; color: var(--cream); line-height: 1.6; }
+.visit-info-val a:hover { color: var(--gold); }
+.visit-info-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+.fssai-block {
+  margin-top: 2.5rem; padding: 1.25rem;
+  border: 1px solid var(--border2); border-left: 2px solid var(--gold);
+}
+.fssai-label { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.25rem; }
+.fssai-num { font-size: 0.85rem; color: var(--muted); }
+.map-wrap {
+  border: 1px solid var(--border);
+  aspect-ratio: 4/5;
+  filter: grayscale(0.8) brightness(0.5) sepia(0.3);
+  transition: filter 0.4s ease;
+}
+.map-wrap:hover { filter: grayscale(0.3) brightness(0.7) sepia(0.1); }
+.map-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════════════ */
+footer {
+  background: var(--ink2);
+  border-top: 1px solid var(--border);
+  padding: 3rem 0;
+}
+.footer-inner {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+}
+.footer-brand-name { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.2em; color: var(--gold-lt); }
+.footer-brand-sub { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
+.footer-links { display: flex; gap: 2rem; }
+.footer-links a { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); transition: color 0.3s; }
+.footer-links a:hover { color: var(--gold); }
+.footer-copy { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAVIGATION -->
+<nav class="nav" id="nav">
+  <a href="#top" class="nav-brand">
+    <div class="nav-emblem">V</div>
+    <div class="nav-brand-text">
+      <div class="nav-brand-name">VIQAR Bawarchi</div>
+      <div class="nav-brand-sub">Hotel · Medak · Est.</div>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#about">Our Story</a>
+    <a href="#menu">Menu</a>
+    <a href="#experience">Dine In</a>
+    <a href="#visit">Visit</a>
+  </div>
+  <a href="tel:+919394825743" class="nav-cta">📞 Reserve</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero" id="top">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-gradient"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge reveal">
+      <div class="hero-badge-dot"></div>
+      <span class="hero-eyebrow">Medak Church Road · Open 11 AM – 11 PM</span>
+    </div>
+    <h1 class="hero-title reveal reveal-delay-1">
+      <em>Dum</em> Biryani<span class="line2">from the</span><span class="line3">coals of Medak</span>
+    </h1>
+    <p class="hero-desc reveal reveal-delay-2">
+      A family kitchen rooted in Mughlai tradition — slow-cooked, coal-fired, hand-spiced. Every dish a ceremony; every meal a memory.
+    </p>
+    <div class="hero-actions reveal reveal-delay-3">
+      <a href="#menu" class="btn-hero-primary">
+        <span>✦</span> Explore Menu
+      </a>
+      <a href="#visit" class="btn-hero-ghost">Find Us</a>
+    </div>
+  </div>
+
+  <div class="hero-stats reveal reveal-delay-4">
+    <div class="hero-stat">
+      <div class="val">4.3★</div>
+      <div class="label">3,079 Ratings</div>
+    </div>
+    <div class="hero-stat">
+      <div class="val">15+</div>
+      <div class="label">Years Serving</div>
+    </div>
+    <div class="hero-stat">
+      <div class="val">40+</div>
+      <div class="label">Daily Dishes</div>
+    </div>
+    <div class="hero-stat">
+      <div class="val">₹180</div>
+      <div class="label">Starts From</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track" id="marquee-track"></div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container about-grid">
+    <div>
+      <div class="about-label reveal">
+        <div class="about-line"></div>
+        <span class="kicker">Our Story</span>
+      </div>
+      <h2 class="display-lg about-title reveal reveal-delay-1">
+        A kitchen rooted<br/>in <em>Medak.</em>
+      </h2>
+      <div class="about-body reveal reveal-delay-2">
+        <p>VIQAR Bawarchi Hotel has been serving the people of Medak with food cooked the way it was meant to be — over real fire, with patience, and with respect for the ingredient.</p>
+        <p>From our signature dum biryani layered overnight, to kebabs marinated for hours, every dish is a small ceremony. Our masalas are hand-pounded fresh every morning. Our handi is sealed with dough and placed over dum — the ancient way.</p>
+      </div>
+      <div class="about-counters reveal reveal-delay-3">
+        <div class="counter">
+          <div class="counter-num">15+</div>
+          <div class="counter-label">Years Serving</div>
+        </div>
+        <div class="counter">
+          <div class="counter-num">40+</div>
+          <div class="counter-label">Dishes Daily</div>
+        </div>
+        <div class="counter">
+          <div class="counter-num">3K+</div>
+          <div class="counter-label">Happy Reviews</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-visual reveal reveal-delay-2">
+      <div class="about-img-stack">
+        <img class="about-img-main" src="https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=800&q=80" alt="Dum Biryani in copper handi"/>
+        <img class="about-img-accent" src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=500&q=80" alt="Tandoor"/>
+        <div class="about-quote">
+          <div class="about-quote-text">"Food is not just sustenance — it is a story told in spice and smoke."</div>
+          <div class="about-quote-attr">— The Bawarchi Kitchen</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3D FOOD SHOWCASE -->
+<section id="showcase">
+  <div class="showcase-glow"></div>
+  <div class="container">
+    <div class="showcase-header reveal">
+      <div class="kicker" style="margin-bottom:1rem;">Signature Dishes</div>
+      <h2 class="display-lg">From the Bawarchi <em style="color:var(--gold-lt)">kitchen</em></h2>
+    </div>
+
+    <div class="showcase-cards">
+      <div class="food-card reveal">
+        <img class="food-card-img" src="https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80" alt="Bawarchi Special Biryani"/>
+        <div class="food-card-overlay"></div>
+        <div class="food-card-badge">Chef's Signature</div>
+        <div class="food-card-body">
+          <div class="food-card-tag"><span class="kicker" style="font-size:0.6rem;">Signature Biryani</span></div>
+          <div class="food-card-name">Bawarchi Special Chicken Biryani</div>
+          <div class="food-card-desc">Dum-cooked over charcoal, served with Chicken 65 &amp; egg</div>
+          <div class="food-card-price">₹320</div>
+        </div>
+      </div>
+
+      <div class="food-card reveal reveal-delay-1">
+        <img class="food-card-img" src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=80" alt="Chicken Tandoori"/>
+        <div class="food-card-overlay"></div>
+        <div class="food-card-badge">From the Tandoor</div>
+        <div class="food-card-body">
+          <div class="food-card-tag"><span class="kicker" style="font-size:0.6rem;">Kebabs &amp; Starters</span></div>
+          <div class="food-card-name">Chicken Tandoori</div>
+          <div class="food-card-desc">Marinated overnight in yoghurt and house spices, char-grilled on coal</div>
+          <div class="food-card-price">₹280</div>
+        </div>
+      </div>
+
+      <div class="food-card reveal reveal-delay-2">
+        <img class="food-card-img" src="https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&w=900&q=80" alt="Mughlai Spread"/>
+        <div class="food-card-overlay"></div>
+        <div class="food-card-badge">Mughlai Classic</div>
+        <div class="food-card-body">
+          <div class="food-card-tag"><span class="kicker" style="font-size:0.6rem;">Main Course</span></div>
+          <div class="food-card-name">Boneless Butter Chicken</div>
+          <div class="food-card-desc">Slow-simmered in tomato, cashew &amp; cream — silky Mughlai curry</div>
+          <div class="food-card-price">₹300</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="container">
+    <div class="menu-header">
+      <div>
+        <div class="kicker reveal" style="margin-bottom:1rem;">Full Menu</div>
+        <h2 class="display-lg reveal reveal-delay-1">What's on<br/><em style="color:var(--gold-lt)">the handi</em></h2>
+      </div>
+      <div class="menu-search reveal">
+        <span class="menu-search-icon">⌕</span>
+        <input id="menu-search" type="search" placeholder="Search dishes…"/>
+      </div>
+    </div>
+
+    <div class="menu-tabs" id="menu-tabs"></div>
+    <div class="menu-items" id="menu-grid"></div>
+    <p class="menu-footer-note">Prices are indicative · Taxes extra · Seasonal availability may vary</p>
+  </div>
+</section>
+
+<!-- EXPERIENCE / ORDER -->
+<section id="experience">
+  <div class="exp-bg-text">VIQAR</div>
+  <div class="container exp-grid">
+    <div>
+      <div class="kicker reveal" style="margin-bottom:1rem;">How It Works</div>
+      <h2 class="display-lg reveal reveal-delay-1">Scan. Savour.<br/><em style="color:var(--gold-lt)">Pay at counter.</em></h2>
+      <p style="margin-top:1.5rem;font-size:0.95rem;color:var(--muted);line-height:1.8;max-width:440px;" class="reveal reveal-delay-2">
+        No app to download, no waiting. Point your camera at the QR on your table, browse the full menu, then tell us what you'd like.
+      </p>
+      <div class="exp-steps reveal reveal-delay-3">
+        <div class="exp-step">
+          <div class="exp-step-num">01</div>
+          <div>
+            <div class="exp-step-title">Scan the QR</div>
+            <div class="exp-step-sub">Each table has its own code. Works with any phone camera.</div>
+          </div>
+        </div>
+        <div class="exp-step">
+          <div class="exp-step-num">02</div>
+          <div>
+            <div class="exp-step-title">Browse &amp; Decide</div>
+            <div class="exp-step-sub">Photos, prices, spice levels — all on your screen.</div>
+          </div>
+        </div>
+        <div class="exp-step">
+          <div class="exp-step-num">03</div>
+          <div>
+            <div class="exp-step-title">Pay at the Counter</div>
+            <div class="exp-step-sub">Cash, UPI, or card — your choice, no surcharge.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="qr-wrap reveal reveal-delay-2">
+      <div class="qr-card">
+        <div class="kicker">VIQAR Bawarchi Hotel</div>
+        <div class="qr-card-title">Scan for Menu</div>
+        <div class="qr-img-wrap">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=https%3A%2F%2Fviqar-bawarchi.example%2Fmenu" alt="QR code"/>
+        </div>
+        <div class="qr-note">Point your camera · Tap the link</div>
+        <div class="qr-payment">
+          <div class="pay-badge">💵 Cash</div>
+          <div class="pay-badge">📱 UPI</div>
+          <div class="pay-badge">💳 Card</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section id="visit">
+  <div class="container">
+    <div class="kicker reveal" style="margin-bottom:1rem;">Find Us</div>
+    <h2 class="display-lg reveal reveal-delay-1" style="margin-bottom:4rem;">Come hungry.<br/><em style="color:var(--gold-lt)">Leave happy.</em></h2>
+    <div class="visit-grid">
+      <div>
+        <div class="visit-info-list">
+          <div class="visit-info reveal">
+            <div class="visit-info-icon">◈</div>
+            <div>
+              <div class="visit-info-label">Address</div>
+              <div class="visit-info-val">Medak Church Road<br/>Opposite Church Gate, Medak — 502110</div>
+            </div>
+          </div>
+          <div class="visit-info reveal reveal-delay-1">
+            <div class="visit-info-icon">◉</div>
+            <div>
+              <div class="visit-info-label">Phone</div>
+              <div class="visit-info-val"><a href="tel:+919394825743">+91 93948 25743</a></div>
+              <div class="visit-info-sub">Call to reserve a table or order ahead</div>
+            </div>
+          </div>
+          <div class="visit-info reveal reveal-delay-2">
+            <div class="visit-info-icon">◷</div>
+            <div>
+              <div class="visit-info-label">Hours</div>
+              <div class="visit-info-val">Open Daily · 11:00 AM – 11:00 PM</div>
+              <div class="visit-info-sub">Kitchen closes 30 min before closing</div>
+            </div>
+          </div>
+        </div>
+        <div class="fssai-block reveal reveal-delay-3">
+          <div class="fssai-label">FSSAI Licensed</div>
+          <div class="fssai-num">Lic. No. 13619007000028</div>
+        </div>
+      </div>
+      <div class="map-wrap reveal reveal-delay-2">
+        <iframe title="VIQAR Bawarchi Hotel" src="https://www.google.com/maps?q=Medak+Church+Road,+Medak,+Telangana&output=embed" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-brand-name">VIQAR Bawarchi Hotel</div>
+      <div class="footer-brand-sub">Medak, Telangana · Est.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#about">Story</a>
+      <a href="#menu">Menu</a>
+      <a href="#experience">Dine In</a>
+      <a href="#visit">Visit</a>
+    </div>
+    <div class="footer-copy" id="copyright"></div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+/* ─── Menu Data ─────────────────────────────────────────────── */
+const MENU = [
+  { category: "Signature Biryani", items: [
+    { name: "Bawarchi Special Chicken Biryani", desc: "Dum-cooked, served with Chicken 65 & egg", price: 320, sig: true, spicy: true },
+    { name: "Bawarchi Special Mutton Biryani", desc: "Slow-cooked mutton, Chicken 65 & egg on the side", price: 420, sig: true, spicy: true },
+    { name: "Chicken Dum Biryani", price: 240, spicy: true },
+    { name: "Mutton Dum Biryani", price: 360, spicy: true },
+    { name: "Boneless Chicken Biryani", price: 280 },
+    { name: "Paneer Biryani", price: 220, veg: true },
+    { name: "Veg Biryani", price: 180, veg: true },
+  ]},
+  { category: "Kebabs & Starters", items: [
+    { name: "Chicken Tandoori", desc: "Half / Full available", price: 280, sig: true },
+    { name: "Tangdi Kabab", price: 240 },
+    { name: "Chicken Tikka", price: 260 },
+    { name: "Chicken Majestic", price: 240, spicy: true },
+    { name: "Apollo Chicken", price: 240, spicy: true },
+    { name: "Mutton Haleem", desc: "Seasonal — slow simmered overnight", price: 220, sig: true },
+    { name: "Spicy Wings", price: 200, spicy: true },
+    { name: "Paneer 65", price: 180, veg: true, spicy: true },
+    { name: "Veg 65 Dry", price: 160, veg: true },
+  ]},
+  { category: "Mughlai Main Course", items: [
+    { name: "Chicken Butter Masala", price: 280 },
+    { name: "Boneless Butter Chicken", price: 300, sig: true },
+    { name: "Chicken Afghani", price: 290 },
+    { name: "Mughlai Chicken", price: 290 },
+    { name: "Mutton Kadhai", price: 360 },
+    { name: "Mutton Afghani", price: 380 },
+    { name: "Paneer Butter Masala", price: 220, veg: true },
+    { name: "Kadhai Paneer", price: 220, veg: true },
+    { name: "Dal Tadka", price: 150, veg: true },
+  ]},
+  { category: "Breads & Rice", items: [
+    { name: "Butter Naan", price: 50, veg: true },
+    { name: "Plain Naan", price: 40, veg: true },
+    { name: "Tandoori Butter Roti", price: 30, veg: true },
+    { name: "Jeera Rice", price: 140, veg: true },
+    { name: "Curd Rice", price: 120, veg: true },
+  ]},
+  { category: "Indo-Chinese", items: [
+    { name: "Chicken 65 Gravy", price: 240, spicy: true },
+    { name: "Chicken Manchurian", price: 230 },
+    { name: "Ginger Chicken", price: 240 },
+    { name: "Paneer Chilli", price: 200, veg: true, spicy: true },
+    { name: "Veg Manchurian Gravy", price: 180, veg: true },
+    { name: "Chicken Fried Rice", price: 180 },
+    { name: "Veg Noodles", price: 140, veg: true },
+  ]},
+];
+
+/* ─── Custom Cursor ─────────────────────────────────────────── */
+const cursorDot = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = -100, my = -100, rx = -100, ry = -100;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  cursorDot.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.transform = `translate(${rx - 20}px, ${ry - 20}px)`;
+  requestAnimationFrame(animCursor);
+})();
+
+/* ─── Nav scroll ────────────────────────────────────────────── */
+const navEl = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  navEl.classList.toggle('scrolled', scrollY > 60);
+});
+
+/* ─── Reveal on scroll ──────────────────────────────────────── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ─── Marquee ───────────────────────────────────────────────── */
+const MARQUEE_ITEMS = [
+  'Dum Biryani', 'Chicken Tandoori', 'Mutton Haleem', 'Butter Naan',
+  'Kebabs', 'Mughlai Cuisine', 'Indo-Chinese', 'Char-Grilled', 'Coal-Fired'
+];
+const track = document.getElementById('marquee-track');
+const full = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+full.forEach((t, i) => {
+  const el = document.createElement('span');
+  el.className = 'marquee-item';
+  el.innerHTML = t + (i < full.length - 1 ? '<span>✦</span>' : '');
+  track.appendChild(el);
+});
+
+/* ─── Menu render ───────────────────────────────────────────── */
+const tabsEl = document.getElementById('menu-tabs');
+const gridEl = document.getElementById('menu-grid');
+const searchEl = document.getElementById('menu-search');
+let activeCat = MENU[0].category;
+let query = '';
+
+function renderTabs() {
+  tabsEl.innerHTML = '';
+  MENU.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'menu-tab' + (s.category === activeCat ? ' active' : '');
+    btn.textContent = s.category;
+    btn.addEventListener('click', () => { activeCat = s.category; renderTabs(); renderGrid(); });
+    tabsEl.appendChild(btn);
+  });
+}
+
+function renderGrid() {
+  const section = MENU.find(s => s.category === activeCat);
+  const items = section.items.filter(i =>
+    !query.trim() || i.name.toLowerCase().includes(query.toLowerCase())
+  );
+  gridEl.innerHTML = '';
+  if (!items.length) {
+    gridEl.innerHTML = '<div class="menu-empty">No dishes match your search.</div>';
+    return;
+  }
+  items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'menu-item';
+    el.innerHTML = `
+      <div class="item-meta">
+        <div class="item-badges">
+          <div class="veg-dot ${item.veg ? '' : 'nonveg-dot'}"></div>
+          ${item.sig ? '<span class="item-sig">Signature</span>' : ''}
+          ${item.spicy ? '<span class="item-spicy">🌶</span>' : ''}
+        </div>
+        <div class="item-name">${item.name}</div>
+        ${item.desc ? `<div class="item-desc">${item.desc}</div>` : ''}
+      </div>
+      <div class="item-price"><span>₹</span>${item.price}</div>
+    `;
+    gridEl.appendChild(el);
+  });
+}
+
+searchEl.addEventListener('input', e => { query = e.target.value; renderGrid(); });
+renderTabs();
+renderGrid();
+
+/* ─── Copyright ─────────────────────────────────────────────── */
+document.getElementById('copyright').textContent =
+  `© ${new Date().getFullYear()} VIQAR Bawarchi Hotel · Medak`;
+
+/* ─── THREE.JS Hero Scene ───────────────────────────────────── */
+(function initThree() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
+  camera.position.set(0, 0, 12);
+
+  /* Lights */
+  const amb = new THREE.AmbientLight(0xfff4e0, 0.5);
+  scene.add(amb);
+  const gold = new THREE.PointLight(0xc9943a, 3, 30);
+  gold.position.set(5, 5, 5);
+  scene.add(gold);
+  const crimson = new THREE.PointLight(0x8b1a1a, 2, 20);
+  crimson.position.set(-5, -3, 3);
+  scene.add(crimson);
+  const top = new THREE.DirectionalLight(0xffe8c0, 1);
+  top.position.set(0, 10, 5);
+  scene.add(top);
+
+  /* Particle system — floating spice dust */
+  const COUNT = 160;
+  const positions = new Float32Array(COUNT * 3);
+  const colors = new Float32Array(COUNT * 3);
+  const sizes = new Float32Array(COUNT);
+  const palette = [
+    [0.79, 0.58, 0.23], // gold
+    [0.55, 0.10, 0.10], // crimson
+    [0.96, 0.87, 0.75], // cream
+    [0.95, 0.55, 0.10], // amber
+  ];
+  for (let i = 0; i < COUNT; i++) {
+    positions[i*3]   = (Math.random() - 0.5) * 26;
+    positions[i*3+1] = (Math.random() - 0.5) * 20;
+    positions[i*3+2] = (Math.random() - 0.5) * 12 - 4;
+    const c = palette[Math.floor(Math.random() * palette.length)];
+    colors[i*3] = c[0]; colors[i*3+1] = c[1]; colors[i*3+2] = c[2];
+    sizes[i] = Math.random() * 3.5 + 0.5;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+  const matPart = new THREE.PointsMaterial({
+    size: 0.12, vertexColors: true, transparent: true, opacity: 0.55,
+    sizeAttenuation: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  scene.add(new THREE.Points(geo, matPart));
+
+  /* Floating geometric "food orbs" — stylised abstract food shapes */
+  const objects = [];
+
+  function addOrb(geometry, matColor, x, y, z, scale = 1) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: matColor, roughness: 0.25, metalness: 0.4,
+      transparent: true, opacity: 0.85,
+    });
+    const mesh = new THREE.Mesh(geometry, mat);
+    mesh.position.set(x, y, z);
+    mesh.scale.setScalar(scale);
+    scene.add(mesh);
+    objects.push({ mesh, speed: 0.3 + Math.random() * 0.5, phase: Math.random() * Math.PI * 2 });
+    return mesh;
+  }
+
+  // Dum Handi — torus
+  addOrb(new THREE.TorusGeometry(1.2, 0.45, 20, 40), 0xc9943a, -6, 1.5, -3, 1);
+  // Biryani bowl — sphere
+  addOrb(new THREE.SphereGeometry(0.9, 32, 32), 0xe8b96a, 7, -2, -4, 1);
+  // Kebab — cylinder
+  addOrb(new THREE.CylinderGeometry(0.3, 0.3, 2.5, 20), 0x8b1a1a, 5, 3, -2, 1);
+  // Naan bread — flat torus
+  addOrb(new THREE.TorusGeometry(0.9, 0.2, 12, 30), 0xd4a055, -7, -2.5, -3, 1);
+  // Spice ring — torus
+  addOrb(new THREE.TorusKnotGeometry(0.55, 0.15, 80, 12), 0xb53a1a, 3.5, 2.5, -5, 0.9);
+  // Small orbs
+  [-4, 0, 4].forEach((x, i) => {
+    addOrb(new THREE.IcosahedronGeometry(0.35, 1), [0xd4a055, 0x8b1a1a, 0xc9943a][i], x, -4 + i, -6, 1);
+  });
+
+  // Rotating ring decoration
+  const ringGeo = new THREE.TorusGeometry(3.5, 0.02, 8, 80);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xc9943a, transparent: true, opacity: 0.12 });
+  const ring1 = new THREE.Mesh(ringGeo, ringMat);
+  ring1.rotation.x = Math.PI / 3;
+  scene.add(ring1);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(5, 0.01, 8, 100), ringMat.clone());
+  ring2.rotation.x = -Math.PI / 4;
+  ring2.rotation.z = Math.PI / 6;
+  scene.add(ring2);
+
+  let mouse3 = { x: 0, y: 0 }, target3 = { x: 0, y: 0 };
+  document.addEventListener('mousemove', e => {
+    mouse3.x = (e.clientX / innerWidth - 0.5) * 2;
+    mouse3.y = -(e.clientY / innerHeight - 0.5) * 2;
+  });
+
+  function resize() {
+    const W = canvas.parentElement.offsetWidth;
+    const H = canvas.parentElement.offsetHeight;
+    renderer.setSize(W, H);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.008;
+
+    target3.x += (mouse3.x - target3.x) * 0.05;
+    target3.y += (mouse3.y - target3.y) * 0.05;
+    scene.rotation.y = target3.x * 0.15;
+    scene.rotation.x = target3.y * 0.08;
+
+    objects.forEach(({ mesh, speed, phase }) => {
+      mesh.rotation.x += 0.004 * speed;
+      mesh.rotation.y += 0.007 * speed;
+      mesh.position.y += Math.sin(t * speed + phase) * 0.003;
+    });
+
+    ring1.rotation.z += 0.002;
+    ring2.rotation.y += 0.003;
+
+    gold.position.x = Math.sin(t * 0.5) * 5;
+    gold.position.y = Math.cos(t * 0.3) * 3;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
